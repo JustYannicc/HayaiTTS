@@ -1,12 +1,12 @@
 # Voice catalog
 
-*Auto-generated from `catalog/v1/models.json` on 2026-12-07 by `tools/catalog/build_model_list.py` (run from the weekly [catalog-refresh](../.github/workflows/catalog-refresh.yml) workflow). Do not edit by hand — the next refresh will overwrite your changes.*
+*Auto-generated from `catalog/v1/models.json` on 2026-12-15 by `tools/catalog/build_model_list.py` (run from the weekly [catalog-refresh](../.github/workflows/catalog-refresh.yml) workflow). Do not edit by hand — the next refresh will overwrite your changes.*
 
 ## Summary
 
 - **640 voices** across **8 model families**
 - **90 languages** covered
-- Bundle size: 1–635 MB (median 36 MB)
+- Bundle size: 13–635 MB (median 36 MB)
 - **6 voices** support reference-audio cloning
 
 ### By family
@@ -134,7 +134,7 @@ Compact VITS-based voices from the rhasspy/piper project. 10–60 MB per voice, 
 | Dii | en-GB | 1 | 36 MB | high | — | — | MIT |
 | Dii | en-GB | 1 | 21 MB | high | — | — | MIT |
 | Dii | it-IT | 1 | 67 MB | high | — | — | MIT |
-| Dii | it-IT | 1 | 1 MB | high | — | — | MIT |
+| Dii | it-IT | 1 | 36 MB | high | — | — | MIT |
 | Dii | it-IT | 1 | 21 MB | high | — | — | MIT |
 | Dii | nl-NL | 1 | 67 MB | high | — | — | MIT |
 | Dii | nl-NL | 1 | 36 MB | high | — | — | MIT |
@@ -518,7 +518,7 @@ Compact VITS-based voices from the rhasspy/piper project. 10–60 MB per voice, 
 | Speaker_0 | tr-TR | 1 | 21 MB | mid | — | — | MIT |
 | Steinn | is-IS | 1 | 67 MB | mid | medium | — | MIT |
 | Steinn | is-IS | 1 | 36 MB | mid | medium | — | MIT |
-| Steinn | is-IS | 1 | 1 MB | mid | medium | — | MIT |
+| Steinn | is-IS | 1 | 20 MB | mid | medium | — | MIT |
 | Talesyntese | da-DK | 1 | 67 MB | mid | medium | — | MIT |
 | Talesyntese | da-DK | 1 | 36 MB | mid | medium | — | MIT |
 | Talesyntese | da-DK | 1 | 21 MB | mid | medium | — | MIT |
