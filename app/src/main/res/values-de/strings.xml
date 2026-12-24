@@ -56,6 +56,8 @@
     <string name="settings_allowed_languages_subtitle">Beschränkt welche Sprachen in Durchsuchen erscheinen. Leer = alle anzeigen.</string>
     <string name="settings_allowed_languages_sheet_title">Angezeigte Sprachen</string>
     <string name="settings_allowed_languages_select_all">Alle auswählen</string>
+    <string name="settings_mixed_language">Gemischtsprachiges Vorlesen</string>
+    <string name="settings_mixed_language_subtitle">Jeden Satz mit der Standardstimme seiner Sprache vorlesen. Nutzt Androids eingebaute Erkennung der Textsprache und die Standardstimmen unten.</string>
     <string name="browse_open_filters">Filter öffnen</string>
     <string name="browse_filter_sheet_title">Filter</string>
     <string name="browse_filter_reset">Zurücksetzen</string>

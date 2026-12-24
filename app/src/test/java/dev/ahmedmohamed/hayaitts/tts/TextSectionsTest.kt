@@ -39,6 +39,34 @@ class TextSectionsTest {
     }
 
     @Test
+    fun `sentences stay separate when merging is off`() {
+        val text = "This is the first sentence. Das ist der zweite Satz hier. And a third one follows."
+        assertEquals(
+            listOf("This is the first sentence.", "Das ist der zweite Satz hier.", "And a third one follows."),
+            TextSections.split(text, mergeSentences = false).map { it.text },
+        )
+        assertEquals(2, TextSections.split(text).size)
+    }
+
+    @Test
+    fun `a quoted sentence ends after its closing quote when merging is off`() {
+        val text = "He read the note aloud. „Das ist ein deutscher Satz.“ Then the room went quiet."
+        assertEquals(
+            listOf("He read the note aloud.", "„Das ist ein deutscher Satz.“", "Then the room went quiet."),
+            TextSections.split(text, mergeSentences = false).map { it.text },
+        )
+    }
+
+    @Test
+    fun `short Chinese sentences stay separate and tiny fragments join the next one`() {
+        assertEquals(
+            listOf("我明天去北京见你。", "Then we fly home together."),
+            TextSections.split("我明天去北京见你。Then we fly home together.", mergeSentences = false).map { it.text },
+        )
+        assertEquals(1, TextSections.split("Ja. This one follows directly.", mergeSentences = false).size)
+    }
+
+    @Test
     fun `blank text yields nothing`() {
         assertEquals(emptyList<TextSections.Section>(), TextSections.split("   \n "))
     }

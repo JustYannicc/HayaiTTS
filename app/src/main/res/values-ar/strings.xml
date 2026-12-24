@@ -53,6 +53,8 @@
     <string name="settings_allowed_languages_subtitle">حدد اللغات التي تظهر في التصفح. اتركها فارغة لإظهار كل اللغات.</string>
     <string name="settings_allowed_languages_sheet_title">اللغات المعروضة</string>
     <string name="settings_allowed_languages_select_all">تحديد الكل</string>
+    <string name="settings_mixed_language">القراءة متعددة اللغات</string>
+    <string name="settings_mixed_language_subtitle">قراءة كل جملة بالصوت الافتراضي للغتها. يستخدم ميزة اكتشاف اللغة المدمجة في Android والأصوات الافتراضية أدناه.</string>
     <string name="browse_open_filters">فتح المرشّحات</string>
     <string name="browse_filter_sheet_title">المرشّحات</string>
     <string name="browse_filter_reset">إعادة تعيين</string>

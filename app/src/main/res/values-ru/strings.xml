@@ -53,6 +53,8 @@
     <string name="settings_allowed_languages_subtitle">Ограничивает языки, показанные в обзоре. Пусто = показывать все.</string>
     <string name="settings_allowed_languages_sheet_title">Показанные языки</string>
     <string name="settings_allowed_languages_select_all">Выбрать все</string>
+    <string name="settings_mixed_language">Чтение на нескольких языках</string>
+    <string name="settings_mixed_language_subtitle">Читать каждое предложение голосом по умолчанию для его языка. Используются встроенное в Android определение языка и голоса по умолчанию ниже.</string>
     <string name="browse_open_filters">Открыть фильтры</string>
     <string name="browse_filter_sheet_title">Фильтры</string>
     <string name="browse_filter_reset">Сбросить</string>

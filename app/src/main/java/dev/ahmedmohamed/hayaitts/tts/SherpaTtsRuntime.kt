@@ -53,8 +53,15 @@ class SherpaTtsRuntime private constructor(
 
     data class SynthesisOutput(val sampleRate: Int, val samples: FloatArray)
 
-    fun sampleRateOf(voiceId: String, languageHint: String? = null): Int =
-        engine(voiceId, 1f, languageHint = languageHint).sampleRate()
+    /** Pass the tuning synthesis will use, so this loads that engine and not a second one. */
+    fun sampleRateOf(
+        voiceId: String,
+        lengthScale: Float = 1.0f,
+        noiseScale: Float = 0.667f,
+        noiseScaleW: Float = 0.8f,
+        text: String? = null,
+        languageHint: String? = null,
+    ): Int = engine(voiceId, lengthScale, noiseScale, noiseScaleW, text, languageHint).sampleRate()
 
     fun synthesize(
         voiceId: String,

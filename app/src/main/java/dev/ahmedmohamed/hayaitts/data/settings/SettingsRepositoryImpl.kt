@@ -114,6 +114,12 @@ class SettingsRepositoryImpl(
         }
     }
 
+    override val mixedLanguageReading: Flow<Boolean> = store.data.map { it[KEY_MIXED_LANGUAGE_READING] ?: false }
+
+    override suspend fun setMixedLanguageReading(value: Boolean) {
+        store.edit { it[KEY_MIXED_LANGUAGE_READING] = value }
+    }
+
     private companion object {
         // wifi-only defaults to true so first-time users on metered cell never
         // burn 85 MB without an explicit opt-in.
@@ -127,5 +133,6 @@ class SettingsRepositoryImpl(
         val KEY_MAX_NUM_SENTENCES = intPreferencesKey("max_num_sentences")
         val KEY_DEFAULT_SPEAKERS = stringPreferencesKey("default_speakers_json")
         val KEY_ALLOWED_LANGUAGES = stringPreferencesKey("allowed_languages_csv")
+        val KEY_MIXED_LANGUAGE_READING = booleanPreferencesKey("mixed_language_reading")
     }
 }

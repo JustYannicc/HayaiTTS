@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SdStorage
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Update
 import androidx.compose.material.icons.outlined.Wifi
@@ -80,6 +81,7 @@ import dev.ahmedmohamed.hayaitts.data.update.UpdateStatus
 import dev.ahmedmohamed.hayaitts.domain.model.UpdateChannel
 import dev.ahmedmohamed.hayaitts.domain.model.InstalledVoice
 import dev.ahmedmohamed.hayaitts.domain.model.StorageLocation
+import dev.ahmedmohamed.hayaitts.tts.SystemLanguageDetector
 import dev.ahmedmohamed.hayaitts.ui.help.HelpActivity
 import dev.ahmedmohamed.hayaitts.ui.theme.HayaiTtsTheme
 import dev.ahmedmohamed.hayaitts.ui.update.UpdateViewModel
@@ -174,6 +176,8 @@ fun SettingsScreen(
     val labelDefaultsEmpty = stringResource(R.string.settings_defaults_empty)
     val labelAllowedLanguages = stringResource(R.string.settings_allowed_languages) +
         " " + stringResource(R.string.settings_allowed_languages_subtitle)
+    val labelMixedLanguage = stringResource(R.string.settings_mixed_language) +
+        " " + stringResource(R.string.settings_mixed_language_subtitle)
 
     val labelStorageSection = stringResource(R.string.settings_section_storage)
     val labelTotalSize = stringResource(
@@ -213,7 +217,8 @@ fun SettingsScreen(
         q.isEmpty() || parts.any { it.contains(q, ignoreCase = true) }
 
     val showDownloadsSection = matches(labelWifi, labelStorageLoc, labelStorageInternal, labelStorageExternal)
-    val showDefaultsSection = matches(
+    val showMixedLanguage = SystemLanguageDetector.isSupported && matches(labelMixedLanguage)
+    val showDefaultsSection = showMixedLanguage || matches(
         labelDefaultsEmpty,
         labelAllowedLanguages,
         *state.installedLocales.toTypedArray(),
@@ -374,6 +379,19 @@ fun SettingsScreen(
                         )
                     },
                     modifier = Modifier.clickableRow { languagePickerOpen = true },
+                )
+            }
+            if (showMixedLanguage) item("mixed_language") {
+                ListItem(
+                    leadingContent = { Icon(Icons.Outlined.Translate, contentDescription = null) },
+                    headlineContent = { Text(stringResource(R.string.settings_mixed_language)) },
+                    supportingContent = { Text(stringResource(R.string.settings_mixed_language_subtitle)) },
+                    trailingContent = {
+                        Switch(
+                            checked = state.mixedLanguageReading,
+                            onCheckedChange = viewModel::setMixedLanguageReading,
+                        )
+                    },
                 )
             }
             if (showDefaultsSection && state.installedLocales.isEmpty()) {

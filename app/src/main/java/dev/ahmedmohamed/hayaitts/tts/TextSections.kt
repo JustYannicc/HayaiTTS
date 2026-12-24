@@ -14,10 +14,25 @@ object TextSections {
     data class Section(val start: Int, val end: Int, val text: String)
 
     private val SENTENCE_END = Regex("""(?<=[.!?…。！？；;])\s+|(?<=[。！？])|\n+""")
+    /** Also ends a sentence after closing quotes or brackets, which stay with it. */
+    private val QUOTED_SENTENCE_END =
+        Regex("""(?<=[.!?…。！？；;])["'”“’‘»«)\]）」』]*\s+|(?<=[。！？])[”’）」』]*|\n+""")
     private val CLAUSE = Regex("""(?<=[,，、:：—–])\s*""")
 
-    fun split(text: String, firstMaxChars: Int = 120, maxChars: Int = 300, minChars: Int = 20): List<Section> {
-        val sentences = pieces(text, 0, text.length, SENTENCE_END)
+    /**
+     * With [mergeSentences] off, every sentence is its own section, for
+     * callers that treat sentences differently. Only fragments with a
+     * [weight] below [minChars] still join the next sentence.
+     */
+    fun split(
+        text: String,
+        firstMaxChars: Int = 120,
+        maxChars: Int = 300,
+        minChars: Int = 20,
+        mergeSentences: Boolean = true,
+    ): List<Section> {
+        val sentences = pieces(text, 0, text.length, if (mergeSentences) SENTENCE_END else QUOTED_SENTENCE_END)
+        fun size(s: Int, e: Int) = if (mergeSentences) e - s else weight(text.substring(s, e))
         val out = mutableListOf<Section>()
         var curStart = -1
         var curEnd = -1
@@ -30,16 +45,19 @@ object TextSections {
             val limit = if (out.isEmpty()) firstMaxChars else maxChars
             if (curStart < 0) {
                 curStart = s; curEnd = e
-            } else if (e - curStart <= limit || curEnd - curStart < minChars) {
+            } else if ((mergeSentences && e - curStart <= limit) || size(curStart, curEnd) < minChars) {
                 curEnd = e
             } else {
                 flush(); curStart = s; curEnd = e
             }
-            if (out.isEmpty() && curEnd - curStart >= minChars) flush()
+            if (out.isEmpty() && size(curStart, curEnd) >= minChars) flush()
         }
         flush()
         return out.filter { it.text.isNotBlank() }
     }
+
+    /** Length in Latin-letter terms: a Chinese, Japanese or Korean character says about as much as four. */
+    fun weight(text: String): Int = text.sumOf { c -> if (c in '\u3040'..'\u9FFF' || c in '\uAC00'..'\uD7AF') 4L else 1L }.toInt()
 
     private fun section(text: String, s: Int, e: Int): Section {
         var a = s

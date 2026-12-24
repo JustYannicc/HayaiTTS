@@ -56,6 +56,8 @@
     <string name="settings_allowed_languages_subtitle">Limita qué idiomas aparecen en Examinar. Vacío = mostrar todos.</string>
     <string name="settings_allowed_languages_sheet_title">Idiomas mostrados</string>
     <string name="settings_allowed_languages_select_all">Seleccionar todos</string>
+    <string name="settings_mixed_language">Lectura en varios idiomas</string>
+    <string name="settings_mixed_language_subtitle">Lee cada frase con la voz predeterminada de su idioma. Usa la detección de idioma integrada en Android y las voces predeterminadas de abajo.</string>
     <string name="browse_open_filters">Abrir filtros</string>
     <string name="browse_filter_sheet_title">Filtros</string>
     <string name="browse_filter_reset">Restablecer</string>

@@ -54,6 +54,8 @@
     <string name="settings_allowed_languages_subtitle">Limita quali lingue compaiono in Sfoglia. Vuoto = mostra tutte.</string>
     <string name="settings_allowed_languages_sheet_title">Lingue mostrate</string>
     <string name="settings_allowed_languages_select_all">Seleziona tutto</string>
+    <string name="settings_mixed_language">Lettura multilingue</string>
+    <string name="settings_mixed_language_subtitle">Legge ogni frase con la voce predefinita della sua lingua. Usa il rilevamento della lingua integrato in Android e le voci predefinite qui sotto.</string>
     <string name="browse_open_filters">Apri filtri</string>
     <string name="browse_filter_sheet_title">Filtri</string>
     <string name="browse_filter_reset">Reimposta</string>

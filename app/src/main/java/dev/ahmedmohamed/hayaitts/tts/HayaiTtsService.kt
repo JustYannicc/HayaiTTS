@@ -169,30 +169,24 @@ class HayaiTtsService : TextToSpeechService() {
                 return
             }
 
-        val tuningRepo = runCatching { GlobalContext.get().get<VoiceTuningRepository>() }.getOrNull()
-        val tuning = tuningRepo?.let { repo ->
-            runCatching { runBlocking { repo.tuningFor(voice.voiceId).first() } }.getOrNull()
-        } ?: VoiceTuning.Default
-
         val requestSpeed = (request.speechRate.toFloat() / 100f).coerceIn(0.25f, 4.0f)
-        val speed = (requestSpeed * tuning.speed).coerceIn(0.25f, 4.0f)
         val requestPitch = (request.pitch.toFloat() / 100f).coerceIn(0.25f, 4.0f)
-        val pitch = (requestPitch * tuning.pitch).coerceIn(0.5f, 2.0f)
-
-        val settingsRepo = runCatching { GlobalContext.get().get<SettingsRepository>() }.getOrNull()
-        val defaultSpeaker = settingsRepo?.let { repo ->
-            runCatching { runBlocking { repo.defaultSpeakerByVoice.first()[voice.voiceId] } }.getOrNull()
-        }
-
-        val sid = (if (explicit != null) selectedSpeakerId else null)
+        val requestSpeaker = (if (explicit != null) selectedSpeakerId else null)
             ?: request.params?.getString("speakerId")?.toIntOrNull()
-            ?: (if (voice.voiceId == lastVoiceId) lastSpeakerId else null)
-            ?: defaultSpeaker
-            ?: voice.speakers.firstOrNull()?.id
-            ?: 0
+        val mainReader = readerFor(
+            voice = voice,
+            speakerId = requestSpeaker ?: (if (voice.voiceId == lastVoiceId) lastSpeakerId else null),
+            languageHint = requestLanguageHint,
+        )
 
         val sampleRate = try {
-            runtime.sampleRateOf(voice.voiceId, languageHint = requestLanguageHint)
+            runtime.sampleRateOf(
+                voiceId = voice.voiceId,
+                lengthScale = mainReader.tuning.lengthScale,
+                noiseScale = mainReader.tuning.noiseScale,
+                noiseScaleW = mainReader.tuning.noiseScaleW,
+                languageHint = requestLanguageHint,
+            )
         } catch (t: Throwable) {
             log.e(t) { "Could not load voice ${voice.voiceId}" }
             callback.error(TextToSpeech.ERROR_SYNTHESIS)
@@ -209,32 +203,27 @@ class HayaiTtsService : TextToSpeechService() {
         // first sentence, and long requests are never truncated.
         var framesWritten = 0
         var failed = 0
-        val sections = TextSections.split(text)
+        val otherReaders = mixedLanguageReaders(request, mainReader)
+        val sections = TextSections.split(text, mergeSentences = otherReaders == null)
         for (section in sections) {
             if (stopRequested) break
-            val output = try {
-                runtime.synthesize(
-                    voiceId = voice.voiceId,
-                    text = section.text,
-                    sid = sid,
-                    speed = speed,
-                    pitch = pitch,
-                    lengthScale = tuning.lengthScale,
-                    noiseScale = tuning.noiseScale,
-                    noiseScaleW = tuning.noiseScaleW,
-                    languageHint = requestLanguageHint,
-                )
-            } catch (t: Throwable) {
-                // One unreadable section (odd characters, a model quirk)
-                // shouldn't silence the rest of the request.
-                log.e(t) { "sherpa-onnx synthesis failed for a section" }
+            val reader = otherReaders?.invoke(section.text) ?: mainReader
+            if (stopRequested) break
+            var output = synthesizeOrNull(runtime, reader, section.text, requestSpeed, requestPitch)
+            if (output == null && reader !== mainReader && !stopRequested) {
+                // Better the request's own voice than a gap.
+                output = synthesizeOrNull(runtime, mainReader, section.text, requestSpeed, requestPitch)
+            }
+            if (output == null) {
                 failed++
                 continue
             }
             if (stopRequested) break
+            // start() fixed the rate for the whole request; another voice may differ.
+            val samples = SampleRateConverter.convert(output.samples, output.sampleRate, sampleRate)
             callback.rangeStart(framesWritten, section.start, section.end)
-            if (!streamPcm(callback, output.samples)) return
-            framesWritten += output.samples.size
+            if (!streamPcm(callback, samples)) return
+            framesWritten += samples.size
         }
         if (sections.isNotEmpty() && failed == sections.size) {
             callback.error(TextToSpeech.ERROR_SYNTHESIS)
@@ -243,14 +232,102 @@ class HayaiTtsService : TextToSpeechService() {
         callback.done()
     }
 
+    /** An installed voice with everything one section's synthesis needs. */
+    private class Reader(
+        val voice: InstalledVoice,
+        val speakerId: Int,
+        val tuning: VoiceTuning,
+        val languageHint: String?,
+    )
+
+    private fun readerFor(voice: InstalledVoice, speakerId: Int?, languageHint: String?): Reader {
+        val tuning = runCatching {
+            runBlocking { GlobalContext.get().get<VoiceTuningRepository>().tuningFor(voice.voiceId).first() }
+        }.getOrDefault(VoiceTuning.Default)
+        val sid = speakerId
+            ?: runCatching {
+                runBlocking { GlobalContext.get().get<SettingsRepository>().defaultSpeakerByVoice.first()[voice.voiceId] }
+            }.getOrNull()
+            ?: voice.speakers.firstOrNull()?.id
+            ?: 0
+        return Reader(voice, sid, tuning, languageHint)
+    }
+
+    /** Null when the voice can't read [text] (odd characters, a model quirk, a failed load). */
+    private fun synthesizeOrNull(
+        runtime: SherpaTtsRuntime,
+        reader: Reader,
+        text: String,
+        requestSpeed: Float,
+        requestPitch: Float,
+    ): SherpaTtsRuntime.SynthesisOutput? = try {
+        runtime.synthesize(
+            voiceId = reader.voice.voiceId,
+            text = text,
+            sid = reader.speakerId,
+            speed = (requestSpeed * reader.tuning.speed).coerceIn(0.25f, 4.0f),
+            pitch = (requestPitch * reader.tuning.pitch).coerceIn(0.5f, 2.0f),
+            lengthScale = reader.tuning.lengthScale,
+            noiseScale = reader.tuning.noiseScale,
+            noiseScaleW = reader.tuning.noiseScaleW,
+            languageHint = reader.languageHint,
+        )
+    } catch (t: Throwable) {
+        log.e(t) { "sherpa-onnx synthesis failed for a section with ${reader.voice.voiceId}" }
+        null
+    }
+
+    /**
+     * For mixed-language reading: maps a section's text to the reader for its
+     * language, or to null for the request's own voice. Null altogether when
+     * the setting is off, no other voice would ever be used, or the client
+     * picked something else than a default voice. `setLanguage()` sends a
+     * voice name too (see [onGetDefaultVoiceNameFor]), so a client that picks
+     * exactly the default voice can't be told apart from one that didn't pick.
+     */
+    private fun mixedLanguageReaders(request: SynthesisRequest, main: Reader): ((String) -> Reader?)? {
+        val enabled = SystemLanguageDetector.isSupported && runCatching {
+            runBlocking { GlobalContext.get().get<SettingsRepository>().mixedLanguageReading.first() }
+        }.getOrDefault(false)
+        if (!enabled || request.params?.containsKey("speakerId") == true) return null
+        val name = request.voiceName
+        if (!name.isNullOrEmpty() && name != frameworkNameFor(main.voice)) return null
+
+        val installed = runtimeOrNull()?.listAvailableVoices().orEmpty().associateBy { it.voiceId }
+        val defaults = defaultVoicesByLocale().filterValues { it in installed }.mapKeys { TtsLocales.toBcp47(it.key) }
+        val mainLanguages = main.voice.languages.map { TtsLocales.toBcp47(it) }
+        // The request's locale is the voice's first tag, whatever the client
+        // asked for, so look at all of the voice's languages.
+        if (mainLanguages.none { voiceForLocale(it, installed.values.toList(), defaults)?.voiceId == main.voice.voiceId }) return null
+        val choices = SectionLanguages.choices(main.voice.voiceId, mainLanguages, defaults) ?: return null
+
+        val languages = SectionLanguages(choices.keys, SystemLanguageDetector(applicationContext))
+        val readers = HashMap<String, Reader?>()
+        return { text ->
+            languages.next(text)?.let { language ->
+                readers.getOrPut(language) {
+                    val choice = choices.getValue(language)
+                    if (choice.voiceId == main.voice.voiceId) {
+                        Reader(main.voice, main.speakerId, main.tuning, choice.locale)
+                    } else {
+                        installed[choice.voiceId]?.let { readerFor(it, speakerId = null, languageHint = choice.locale) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun defaultVoicesByLocale(): Map<String, String> = runCatching {
+        runBlocking { GlobalContext.get().get<DefaultsRepository>().defaults.first() }
+    }.getOrDefault(emptyMap())
+
     /** User's per-locale default if installed, else the installed voice that matches [bcp47] best. */
-    private fun voiceForLocale(bcp47: String): InstalledVoice? {
-        if (bcp47.isBlank()) return null
-        val voices = runtimeOrNull()?.listAvailableVoices().orEmpty()
-        if (voices.isEmpty()) return null
-        val defaults = runCatching {
-            runBlocking { GlobalContext.get().get<DefaultsRepository>().defaults.first() }
-        }.getOrDefault(emptyMap())
+    private fun voiceForLocale(
+        bcp47: String,
+        voices: List<InstalledVoice> = runtimeOrNull()?.listAvailableVoices().orEmpty(),
+        defaults: Map<String, String> = defaultVoicesByLocale(),
+    ): InstalledVoice? {
+        if (bcp47.isBlank() || voices.isEmpty()) return null
         val language = bcp47.substringBefore('-')
         val pinned = listOf(bcp47, language).firstNotNullOfOrNull { tag ->
             defaults.entries.firstOrNull { it.key.equals(tag, ignoreCase = true) }?.value

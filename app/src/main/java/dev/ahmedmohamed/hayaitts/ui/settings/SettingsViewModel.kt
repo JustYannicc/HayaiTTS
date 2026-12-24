@@ -57,6 +57,7 @@ class SettingsViewModel(
         val useNnapi: Boolean = false,
         val synthesisThreads: Int = 2,
         val maxNumSentences: Int = 2,
+        val mixedLanguageReading: Boolean = false,
     ) {
         /** Locales covered by the union of installed voices. */
         val installedLocales: List<String>
@@ -83,6 +84,7 @@ class SettingsViewModel(
         settings.useNnapi,
         settings.synthesisThreads,
         settings.maxNumSentences,
+        settings.mixedLanguageReading,
     ) { values ->
         SettingsUiState(
             wifiOnly = values[0] as Boolean,
@@ -95,6 +97,7 @@ class SettingsViewModel(
             useNnapi = values[6] as Boolean,
             synthesisThreads = values[7] as Int,
             maxNumSentences = values[8] as Int,
+            mixedLanguageReading = values[9] as Boolean,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -127,6 +130,10 @@ class SettingsViewModel(
 
     fun setUseNnapi(value: Boolean) {
         viewModelScope.launch { settings.setUseNnapi(value) }
+    }
+
+    fun setMixedLanguageReading(value: Boolean) {
+        viewModelScope.launch { settings.setMixedLanguageReading(value) }
     }
 
     fun setSynthesisThreads(value: Int) {

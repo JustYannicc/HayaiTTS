@@ -53,6 +53,8 @@
     <string name="settings_allowed_languages_subtitle">限制浏览中显示的语言。留空显示全部。</string>
     <string name="settings_allowed_languages_sheet_title">显示的语言</string>
     <string name="settings_allowed_languages_select_all">全选</string>
+    <string name="settings_mixed_language">混合语言朗读</string>
+    <string name="settings_mixed_language_subtitle">用每句话所属语言的默认语音朗读。使用 Android 内置的语言检测和下方的默认语音。</string>
     <string name="browse_open_filters">打开筛选</string>
     <string name="browse_filter_sheet_title">筛选</string>
     <string name="browse_filter_reset">重置</string>

@@ -26,6 +26,8 @@
     <string name="settings_allowed_languages_subtitle">Limit which languages appear in Browse and the filter list. Empty = show every language.</string>
     <string name="settings_allowed_languages_sheet_title">Languages shown</string>
     <string name="settings_allowed_languages_select_all">Select all</string>
+    <string name="settings_mixed_language">Mixed-language reading</string>
+    <string name="settings_mixed_language_subtitle">Read each sentence with the default voice of its language. Uses Android\'s built-in language detection and the default voices below.</string>
     <string name="browse_open_filters">Open filters</string>
     <string name="browse_filter_sheet_title">Filters</string>
     <string name="browse_filter_reset">Reset</string>

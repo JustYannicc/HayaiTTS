@@ -54,4 +54,11 @@ interface SettingsRepository {
      */
     val allowedLanguages: Flow<Set<String>>
     suspend fun setAllowedLanguages(value: Set<String>)
+
+    /**
+     * Read each sentence of a system TTS request with the default voice of
+     * the language it is written in. Off by default.
+     */
+    val mixedLanguageReading: Flow<Boolean>
+    suspend fun setMixedLanguageReading(value: Boolean)
 }

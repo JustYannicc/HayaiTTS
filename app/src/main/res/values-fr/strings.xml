@@ -56,6 +56,8 @@
     <string name="settings_allowed_languages_subtitle">Limite les langues affichées dans Parcourir. Vide = tout afficher.</string>
     <string name="settings_allowed_languages_sheet_title">Langues affichées</string>
     <string name="settings_allowed_languages_select_all">Tout sélectionner</string>
+    <string name="settings_mixed_language">Lecture multilingue</string>
+    <string name="settings_mixed_language_subtitle">Lit chaque phrase avec la voix par défaut de sa langue. Utilise la détection de langue intégrée à Android et les voix par défaut ci-dessous.</string>
     <string name="browse_open_filters">Ouvrir les filtres</string>
     <string name="browse_filter_sheet_title">Filtres</string>
     <string name="browse_filter_reset">Réinitialiser</string>

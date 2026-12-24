@@ -53,6 +53,8 @@
     <string name="settings_allowed_languages_subtitle">Limita quais idiomas aparecem em Navegar. Vazio = mostrar todos.</string>
     <string name="settings_allowed_languages_sheet_title">Idiomas exibidos</string>
     <string name="settings_allowed_languages_select_all">Selecionar todos</string>
+    <string name="settings_mixed_language">Leitura em vários idiomas</string>
+    <string name="settings_mixed_language_subtitle">Lê cada frase com a voz padrão do idioma dela. Usa a detecção de idioma integrada ao Android e as vozes padrão abaixo.</string>
     <string name="browse_open_filters">Abrir filtros</string>
     <string name="browse_filter_sheet_title">Filtros</string>
     <string name="browse_filter_reset">Redefinir</string>

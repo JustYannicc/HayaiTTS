@@ -110,6 +110,9 @@ repo so the main Releases page stays focused on production builds.
 - **Default voice per locale**: each installed voice can be pinned as the
   default for any locale it ships. The TTS engine routes by locale at
   synthesis time.
+- **Mixed-language reading** (off by default, Android 10+): reads each
+  sentence of a request with the default voice of the language it is
+  written in.
 
 ### Activity tab
 - Live download / extraction progress (determinate, matches the rest of
@@ -137,6 +140,9 @@ repo so the main Releases page stays focused on production builds.
   - Catalog JSON refresh (one `raw.githubusercontent.com` GET).
   - The voice bundle download you explicitly trigger.
   - The audition MP3 streamed from the samples repo when you tap play.
+- Mixed-language reading, if you turn it on, passes each sentence to
+  Android's own `TextClassifier` to detect its language. That is a system
+  component your phone's maker can replace, outside this app's control.
 - No analytics, no crash reporting service, no accounts.
 - All voice data lives in `filesDir/voices/` (or external SD if selected).
 

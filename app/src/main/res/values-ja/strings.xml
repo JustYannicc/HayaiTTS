@@ -53,6 +53,8 @@
     <string name="settings_allowed_languages_subtitle">参照に表示する言語を制限します。空 = すべて表示。</string>
     <string name="settings_allowed_languages_sheet_title">表示する言語</string>
     <string name="settings_allowed_languages_select_all">すべて選択</string>
+    <string name="settings_mixed_language">複数言語の読み上げ</string>
+    <string name="settings_mixed_language_subtitle">文ごとに、その言語の既定の音声で読み上げます。Android 標準の言語検出と、下の既定の音声を使用します。</string>
     <string name="browse_open_filters">フィルターを開く</string>
     <string name="browse_filter_sheet_title">フィルター</string>
     <string name="browse_filter_reset">リセット</string>
